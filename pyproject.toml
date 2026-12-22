@@ -1,6 +1,6 @@
 [project]
 name = "botler"
-version = "0.13.1"
+version = "0.14.0"
 description = "Botler — General-purpose AI Agent powered by Microsoft Agent Framework, multi-provider LLMs, MCP SDK 2.x, RBAC/SSO, and persistent memory"
 requires-python = ">=3.12"
 dependencies = [
