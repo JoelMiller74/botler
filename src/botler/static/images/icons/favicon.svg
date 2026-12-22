@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0E1629"/>
+      <stop offset="100%" stop-color="#070B14"/>
+    </linearGradient>
+    <linearGradient id="titanium" x1="8" y1="16" x2="56" y2="48" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F2F7FD"/>
+      <stop offset="50%" stop-color="#B8C7DC"/>
+      <stop offset="100%" stop-color="#DCE7F5"/>
+    </linearGradient>
+    <linearGradient id="core" x1="22" y1="20" x2="42" y2="44" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#00E5FF"/>
+      <stop offset="100%" stop-color="#7B61FF"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="url(#bg)"/>
+  <rect x="1" y="1" width="62" height="62" rx="13" stroke="#E6EEF8" stroke-opacity="0.14" stroke-width="1.5"/>
+  <!-- Left bowtie wing -->
+  <path d="M9 32L15 17L26.5 23.5V40.5L15 47L9 32Z" stroke="url(#titanium)" stroke-width="2.6" stroke-linejoin="round" fill="#0E1629"/>
+  <path d="M16 25.5L23.5 28.5M14.5 32H23.5M16 38.5L23.5 35.5" stroke="#00E5FF" stroke-width="1.6" stroke-linecap="round"/>
+  <circle cx="14.5" cy="32" r="1.8" fill="#00E5FF"/>
+  <!-- Right bowtie wing -->
+  <path d="M55 32L49 17L37.5 23.5V40.5L49 47L55 32Z" stroke="url(#titanium)" stroke-width="2.6" stroke-linejoin="round" fill="#0E1629"/>
+  <path d="M48 25.5L40.5 28.5M49.5 32H40.5M48 38.5L40.5 35.5" stroke="#7B61FF" stroke-width="1.6" stroke-linecap="round"/>
+  <circle cx="49.5" cy="32" r="1.8" fill="#7B61FF"/>
+  <!-- Central Hex AI Core -->
+  <polygon points="32,19 43,25.5 43,38.5 32,45 21,38.5 21,25.5" fill="#070B14" stroke="url(#titanium)" stroke-width="2.4" stroke-linejoin="round"/>
+  <polygon points="32,23.5 39,27.5 39,36.5 32,40.5 25,36.5 25,27.5" fill="none" stroke="url(#core)" stroke-width="1.8" stroke-linejoin="round"/>
+  <polygon points="32,27.5 36,29.8 36,34.2 32,36.5 28,34.2 28,29.8" fill="url(#core)"/>
+</svg>

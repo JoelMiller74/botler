@@ -1,0 +1,85 @@
+name: Auto-Version
+
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: write
+
+jobs:
+  bump-version:
+    name: Bump Botler Version (if not manually updated)
+    runs-on: ubuntu-latest
+    if: "!contains(github.event.head_commit.message, 'chore(botler): bump version') && !contains(github.event.head_commit.message, '[skip ci]')"
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - name: Check manual version update and auto-bump if needed
+        id: version
+        shell: python
+        run: |
+          import os, re, subprocess
+          from pathlib import Path
+
+          pyproject = Path("pyproject.toml")
+          cur_text = pyproject.read_text(encoding="utf-8")
+          ver_re = re.compile(r'^version\s*=\s*"(\d+)\.(\d+)\.(\d+)"', re.MULTILINE)
+          cur_m = ver_re.search(cur_text)
+          if not cur_m:
+              raise SystemExit("Could not find SemVer version in pyproject.toml")
+          cur_ver = f"{cur_m.group(1)}.{cur_m.group(2)}.{cur_m.group(3)}"
+
+          base_ref = os.environ.get("GITHUB_EVENT_BEFORE") or "HEAD~1"
+          if base_ref == "0000000000000000000000000000000000000000":
+              base_ref = "HEAD~1"
+          prev_proc = subprocess.run(
+              ["git", "show", f"{base_ref}:pyproject.toml"],
+              capture_output=True,
+              text=True,
+          )
+          prev_ver = None
+          if prev_proc.returncode == 0:
+              prev_m = ver_re.search(prev_proc.stdout)
+              if prev_m:
+                  prev_ver = f"{prev_m.group(1)}.{prev_m.group(2)}.{prev_m.group(3)}"
+
+          gh_out = Path(os.environ["GITHUB_OUTPUT"])
+          if prev_ver and prev_ver != cur_ver:
+              print(f"Version already updated manually ({prev_ver} -> {cur_ver}); skipping auto-increment.")
+              gh_out.write_text("bumped=false\n", encoding="utf-8")
+              raise SystemExit(0)
+
+          msg = subprocess.check_output(["git", "log", "-1", "--pretty=%B"], text=True)
+          major, minor, patch = int(cur_m.group(1)), int(cur_m.group(2)), int(cur_m.group(3))
+          if "BREAKING CHANGE" in msg or re.search(r"^[a-z]+(\([^)]+\))?!:", msg, re.MULTILINE):
+              major += 1
+              minor = 0
+              patch = 0
+          elif re.search(r"^feat(\([^)]+\))?:", msg, re.MULTILINE):
+              minor += 1
+              patch = 0
+          else:
+              patch += 1
+
+          next_ver = f"{major}.{minor}.{patch}"
+          new_text = ver_re.sub(f'version = "{next_ver}"', cur_text, count=1)
+          pyproject.write_text(new_text, encoding="utf-8")
+          print(f"Auto-bumped Botler version: {cur_ver} -> {next_ver}")
+          gh_out.write_text(f"bumped=true\nversion={next_ver}\n", encoding="utf-8")
+        env:
+          GITHUB_EVENT_BEFORE: ${{ github.event.before }}
+
+      - name: Commit and push version bump
+        if: steps.version.outputs.bumped == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add pyproject.toml
+          git commit -m "chore(botler): bump version to v${{ steps.version.outputs.version }} [skip ci]"
+          git push

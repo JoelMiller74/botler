@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 64" fill="none" role="img" aria-label="Botler Bowtie Hex Emblem">
+  <defs>
+    <linearGradient id="ti" x1="6" y1="8" x2="90" y2="56" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F5F9FF"/>
+      <stop offset="48%" stop-color="#B9C9DE"/>
+      <stop offset="100%" stop-color="#E6EEF8"/>
+    </linearGradient>
+    <linearGradient id="cyvi" x1="30" y1="14" x2="66" y2="50" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#00E5FF"/>
+      <stop offset="100%" stop-color="#7B61FF"/>
+    </linearGradient>
+  </defs>
+  <!-- Top & bottom circuit antennas -->
+  <path d="M42 15L38 8M54 15L58 8M42 49L38 56M54 49L58 56" stroke="#7B61FF" stroke-width="1.8" stroke-linecap="round"/>
+  <circle cx="38" cy="8" r="2" fill="#00E5FF"/>
+  <circle cx="58" cy="8" r="2" fill="#7B61FF"/>
+  <circle cx="38" cy="56" r="2" fill="#7B61FF"/>
+  <circle cx="58" cy="56" r="2" fill="#00E5FF"/>
+  <!-- Left wing -->
+  <path d="M6 32L18 10L36 20.5V43.5L18 54L6 32Z" fill="#0E1629" stroke="url(#ti)" stroke-width="3.2" stroke-linejoin="round"/>
+  <path d="M18 22L32 27M15.5 32H32M18 42L32 37" stroke="#00E5FF" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="15.5" cy="32" r="2.4" fill="#00E5FF"/>
+  <!-- Right wing -->
+  <path d="M90 32L78 10L60 20.5V43.5L78 54L90 32Z" fill="#0E1629" stroke="url(#ti)" stroke-width="3.2" stroke-linejoin="round"/>
+  <path d="M78 22L64 27M80.5 32H64M78 42L64 37" stroke="#7B61FF" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="80.5" cy="32" r="2.4" fill="#7B61FF"/>
+  <!-- Central Hex Core -->
+  <polygon points="48,13 64,22.2 64,41.8 48,51 32,41.8 32,22.2" fill="#070B14" stroke="url(#ti)" stroke-width="3" stroke-linejoin="round"/>
+  <polygon points="48,19.5 58.5,25.5 58.5,38.5 48,44.5 37.5,38.5 37.5,25.5" fill="none" stroke="url(#cyvi)" stroke-width="2.2" stroke-linejoin="round"/>
+  <polygon points="48,25.5 53.5,28.7 53.5,35.3 48,38.5 42.5,35.3 42.5,28.7" fill="url(#cyvi)"/>
+</svg>

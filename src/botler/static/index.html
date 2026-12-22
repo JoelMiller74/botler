@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#070B14" />
+  <title>Botler — Mission-Control AI Agent</title>
+  <link rel="icon" type="image/svg+xml" href="/static/images/icons/favicon.svg" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/static/images/icons/favicon-32x32.png" />
+  <link rel="icon" href="/static/images/icons/favicon.ico" sizes="any" />
+  <link rel="apple-touch-icon" href="/static/images/icons/apple-touch-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anaheim&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&family=Space+Grotesk:wght@600;700&display=swap" />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <!-- Authentication Gate -->
+  <section id="auth-screen" class="auth-screen hidden">
+    <div class="auth-card">
+      <div class="auth-hero-banner">
+        <img src="/static/images/ui/header-optimized.webp" alt="Botler Mission-Control Network" class="auth-hero-img" />
+        <div class="auth-hero-overlay"></div>
+      </div>
+      <div class="auth-card-body">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:0.75rem;">
+          <div class="brand-mark">
+            <img src="/static/images/icons/botler-emblem-64.webp" alt="Botler Emblem" class="brand-emblem" width="34" height="34" />
+            <span>Botler</span>
+          </div>
+          <button id="auth-theme-toggle" class="btn sm" type="button" title="Select or customize color theme">
+            <svg class="mi sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 0 0 0 18c.83 0 1.5-.67 1.5-1.5 0-.39-.15-.74-.39-1.01-.23-.26-.38-.61-.38-.99 0-.83.67-1.5 1.5-1.5H16c2.76 0 5-2.24 5-5 0-4.42-4.03-8-9-8zm-5.5 9c-.83 0-1.5-.67-1.5-1.5S5.67 9 6.5 9 8 9.67 8 10.5 7.33 12 6.5 12zm3-4C8.67 8 8 7.33 8 6.5S8.67 5 9.5 5s1.5.67 1.5 1.5S10.33 8 9.5 8zm5 0c-.83 0-1.5-.67-1.5-1.5S13.67 5 14.5 5s1.5.67 1.5 1.5S15.33 8 14.5 8zm3 4c-.83 0-1.5-.67-1.5-1.5S16.67 9 17.5 9s1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/></svg>
+            <span class="theme-btn-label">Theme</span>
+          </button>
+        </div>
+        <p class="auth-subtitle">Mission-Control AI Agent · Multi-Provider LLMs · MCP · Memory Vault</p>
+
+        <form id="login-form">
+          <div class="field">
+            <label for="login-id">Username or Email</label>
+            <input id="login-id" type="text" placeholder="admin" autocomplete="username" required />
+          </div>
+          <div class="field">
+            <label for="login-pw">Password</label>
+            <input id="login-pw" type="password" placeholder="••••••••" autocomplete="current-password" required />
+          </div>
+          <button class="btn primary full" type="submit">Authenticate</button>
+        </form>
+
+        <div id="sso-buttons" style="margin-top:1rem;display:flex;flex-direction:column;gap:0.5rem;"></div>
+        <p id="login-error" class="hidden" style="color:var(--danger);font-size:0.82rem;margin-top:0.75rem;"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Application Shell -->
+  <div id="app-shell" class="app-shell hidden">
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <button id="brand-home-btn" class="brand-mark brand-home-btn" type="button" title="Reload and return to Command Console">
+          <img src="/static/images/icons/botler-emblem-64.webp" alt="Botler Emblem" class="brand-emblem" width="32" height="32" />
+          <span id="brand-name">Botler</span>
+        </button>
+        <span id="version-chip" class="version-chip mono" title="Botler application version">v—</span>
+      </div>
+
+      <nav class="nav-section">
+        <button class="nav-item active" data-view="chat" type="button">
+          <span class="nav-item-label">
+            <svg class="mi" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H5.17L4 17.17V4h16v12zM7 9h10v2H7V9zm0-3h10v2H7V6zm0 6h7v2H7v-2z"/></svg>
+            <span>Chat Console</span>
+          </span>
+          <span class="mono" style="font-size:0.72rem;color:var(--text-muted)">/</span>
+        </button>
+        <button class="nav-item" data-view="memory" type="button">
+          <span class="nav-item-label">
+            <svg class="mi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3C7.58 3 4 4.79 4 7v10c0 2.21 3.58 4 8 4s8-1.79 8-4V7c0-2.21-3.58-4-8-4zm0 2c3.31 0 6 .9 6 2s-2.69 2-6 2-6-.9-6-2 2.69-2 6-2zm0 14c-3.31 0-6-.9-6-2v-2.23c1.61.78 3.72 1.23 6 1.23s4.39-.45 6-1.23V17c0 1.1-2.69 2-6 2zm0-5c-3.31 0-6-.9-6-2V9.77c1.61.78 3.72 1.23 6 1.23s4.39-.45 6-1.23V12c0 1.1-2.69 2-6 2z"/></svg>
+            <span>Memory Vault</span>
+          </span>
+          <span id="nav-mem-count" class="mono" style="font-size:0.72rem;color:var(--text-muted)">0</span>
+        </button>
+        <button class="nav-item" data-view="models" type="button">
+          <span class="nav-item-label">
+            <svg class="mi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a3 3 0 0 0-1 5.83V9.5l-3.17 1.83A3 3 0 1 0 8.83 13l3.17-1.83L15.17 13a3 3 0 1 0 1-1.73L13 9.5V7.83A3 3 0 0 0 12 2zm0 2a1 1 0 1 1 0 2 1 1 0 0 1 0-2zM6 13a1 1 0 1 1 0 2 1 1 0 0 1 0-2zm12 0a1 1 0 1 1 0 2 1 1 0 0 1 0-2zm-6 3.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z"/></svg>
+            <span>Models &amp; Providers</span>
+          </span>
+          <span id="nav-models-count" class="mono" style="font-size:0.72rem;color:var(--text-muted)">0</span>
+        </button>
+        <button class="nav-item" data-view="skills" type="button">
+          <span class="nav-item-label">
+            <svg class="mi" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2v11h3v9l7-12h-4l4-8z"/></svg>
+            <span>Skills &amp; Plugins</span>
+          </span>
+        </button>
+        <button id="nav-admin-btn" class="nav-item" data-view="admin" type="button">
+          <span class="nav-item-label">
+            <svg class="mi" viewBox="0 0 24 24" aria-hidden="true"><path d="M19.14 12.94c.04-.31.06-.63.06-.94s-.02-.63-.06-.94l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.6-.22l-2.39.96a7.03 7.03 0 0 0-1.63-.94l-.36-2.54a.48.48 0 0 0-.48-.41h-3.84a.48.48 0 0 0-.48.41l-.36 2.54c-.59.24-1.13.56-1.63.94l-2.39-.96a.5.5 0 0 0-.6.22L2.7 8.84a.5.5 0 0 0 .12.64l2.03 1.58c-.04.31-.06.63-.06.94s.02.63.06.94L2.82 14.52a.5.5 0 0 0-.12.64l1.92 3.32a.5.5 0 0 0 .6.22l2.39-.96c.5.38 1.04.7 1.63.94l.36 2.54c.04.24.24.41.48.41h3.84c.24 0 .44-.17.48-.41l.36-2.54c.59-.24 1.13-.56 1.63-.94l2.39.96a.5.5 0 0 0 .6-.22l1.92-3.32a.5.5 0 0 0-.12-.64l-2.03-1.58zM12 15.5A3.5 3.5 0 1 1 12 8.5a3.5 3.5 0 0 1 0 7z"/></svg>
+            <span>Admin Console</span>
+          </span>
+          <span class="mono" style="font-size:0.72rem;color:var(--text-muted)">IAM</span>
+        </button>
+      </nav>
+
+      <div id="sidebar-sessions-accordion" class="sidebar-sessions">
+        <div class="accordion-bar">
+          <button id="sessions-collapse-btn" class="collapse-header" type="button" aria-expanded="true">
+            <span class="collapse-title">
+              <svg class="mi sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3a9 9 0 0 0-9 9H1l3.89 3.89.07.14L9 12H6c0-3.87 3.13-7 7-7s7 3.13 7 7-3.13 7-7 7c-1.93 0-3.68-.79-4.94-2.06l-1.42 1.42A8.954 8.954 0 0 0 13 21a9 9 0 0 0 0-18zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8H12z"/></svg>
+              <span>Sessions</span>
+            </span>
+            <span class="collapse-meta">
+              <span id="sessions-count-chip" class="mono">0</span>
+              <svg class="mi sm collapse-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M16.59 8.59L12 13.17 7.41 8.59 6 10l6 6 6-6z"/></svg>
+            </span>
+          </button>
+          <button id="new-session-btn" class="btn sm accordion-action-btn" type="button" title="Start new chat session">
+            <svg class="mi sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+            <span>New</span>
+          </button>
+        </div>
+        <div id="session-list" class="sessions-scroll-list"></div>
+      </div>
+
+      <div class="sidebar-mcp">
+        <button id="mcp-collapse-btn" class="collapse-header" type="button" aria-expanded="false">
+          <span class="collapse-title">
+            <svg class="mi sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13H4c-.55 0-1 .45-1 1v6c0 .55.45 1 1 1h16c.55 0 1-.45 1-1v-6c0-.55-.45-1-1-1zM7 19c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zM20 3H4c-.55 0-1 .45-1 1v6c0 .55.45 1 1 1h16c.55 0 1-.45 1-1V4c0-.55-.45-1-1-1zM7 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2z"/></svg>
+            <span>MCP Servers</span>
+          </span>
+          <span class="collapse-meta">
+            <span id="mcp-count-chip" class="mono">0/0</span>
+            <svg class="mi sm collapse-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M16.59 8.59L12 13.17 7.41 8.59 6 10l6 6 6-6z"/></svg>
+          </span>
+        </button>
+        <div id="mcp-strip" class="mcp-sidebar-list collapsed"></div>
+      </div>
+    </aside>
+
+    <main class="workspace">
+      <header class="topbar">
+        <div class="topbar-left">
+          <span id="topbar-title" class="topbar-title">Chat Console</span>
+        </div>
+
+        <div class="topbar-right">
+          <!-- Theme Quick-Select Dropdown -->
+          <div id="theme-dropdown" class="dropdown">
+            <button id="theme-menu-btn" class="topbar-menu-btn" type="button" aria-haspopup="menu" aria-expanded="false" title="Switch or customize color theme">
+              <svg class="mi sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 0 0 0 18c.83 0 1.5-.67 1.5-1.5 0-.39-.15-.74-.39-1.01-.23-.26-.38-.61-.38-.99 0-.83.67-1.5 1.5-1.5H16c2.76 0 5-2.24 5-5 0-4.42-4.03-8-9-8zm-5.5 9c-.83 0-1.5-.67-1.5-1.5S5.67 9 6.5 9 8 9.67 8 10.5 7.33 12 6.5 12zm3-4C8.67 8 8 7.33 8 6.5S8.67 5 9.5 5s1.5.67 1.5 1.5S10.33 8 9.5 8zm5 0c-.83 0-1.5-.67-1.5-1.5S13.67 5 14.5 5s1.5.67 1.5 1.5S15.33 8 14.5 8zm3 4c-.83 0-1.5-.67-1.5-1.5S16.67 9 17.5 9s1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/></svg>
+              <span class="theme-btn-label">Obsidian</span>
+              <svg class="mi sm dropdown-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5z"/></svg>
+            </button>
+            <div id="theme-menu-panel" class="dropdown-menu hidden" role="menu"></div>
+          </div>
+
+          <!-- User Account & Login Menu -->
+          <button id="topbar-login-btn" class="btn primary sm hidden" type="button">Sign In</button>
+          <div id="user-dropdown" class="dropdown">
+            <button id="user-menu-btn" class="topbar-menu-btn user-menu-trigger" type="button" aria-haspopup="menu" aria-expanded="false">
+              <span class="dot ok" title="Authenticated"></span>
+              <span id="user-display" class="user-trigger-name">admin</span>
+              <svg class="mi sm dropdown-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5z"/></svg>
+            </button>
+            <div id="user-menu-panel" class="dropdown-menu hidden" role="menu">
+              <div class="dropdown-header">
+                <div id="user-menu-name" class="dropdown-user-name">admin</div>
+                <div id="user-menu-email" class="dropdown-user-sub mono">admin@example.com</div>
+                <div id="user-roles" class="dropdown-user-role mono">Super Admin</div>
+              </div>
+              <div class="dropdown-divider"></div>
+              <button id="user-menu-profile" class="dropdown-item" type="button" role="menuitem">
+                <svg class="mi sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+                <span>Edit Profile</span>
+              </button>
+              <button id="logout-btn" class="dropdown-item danger" type="button" role="menuitem">
+                <svg class="mi sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5-5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z"/></svg>
+                <span>Logout</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- VIEW 1: CHAT CONSOLE -->
+      <section id="view-chat" class="view view-chat">
+        <div id="chat-scroll" class="chat-scroll">
+          <div id="chat-container" class="chat-container"></div>
+        </div>
+        <div class="composer-dock">
+          <form id="chat-form" class="composer-box">
+            <textarea
+              id="chat-input"
+              rows="1"
+              placeholder="Ask Botler anything... (Enter to send, Ctrl+Enter or Shift+Enter for newline)"
+            ></textarea>
+            <div class="composer-footer">
+              <div class="composer-model-group">
+                <label for="chat-model-select" class="model-select-label">
+                  <svg class="mi sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 9l1.25-2.75L23 5l-2.75-1.25L19 1l-1.25 2.75L15 5l2.75 1.25L19 9zm-7.5.5L9 4 6.5 9.5 1 12l5.5 2.5L9 20l2.5-5.5L17 12l-5.5-2.5zM19 15l-1.25 2.75L15 19l2.75 1.25L19 23l1.25-2.75L23 19l-2.75-1.25L19 15z"/></svg>
+                  <span>Model</span>
+                </label>
+                <select id="chat-model-select" class="model-select mono" title="Select active LLM provider and model for chat">
+                  <option value="">loading models...</option>
+                </select>
+              </div>
+              <button id="send-btn" class="send-icon-btn" type="submit" title="Send" aria-label="Send">
+                <svg class="mi" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l1.41 1.41L11 7.83V20h2V7.83l5.58 5.59L20 12l-8-8-8 8z"/></svg>
+              </button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- VIEW 2: MEMORY VAULT -->
+      <section id="view-memory" class="view hidden">
+        <div class="page-scroll">
+          <div class="page-inner">
+            <div class="page-header page-hero-banner page-hero-memory">
+              <div class="page-hero-copy">
+                <span class="telemetry-eyebrow mono">[ vault://persistent-context ]</span>
+                <h2>Memory Vault</h2>
+                <p>Scoped persistent facts, operational context, and user preferences indexed for automatic prompt grounding.</p>
+              </div>
+              <button id="add-memory-btn" class="btn primary" type="button">+ New Memory</button>
+            </div>
+            <div class="toolbar">
+              <input id="memory-search" type="text" placeholder="Search keys, content, category, or tags..." style="flex:1;min-width:220px;" />
+              <select id="memory-scope-filter">
+                <option value="">All Scopes</option>
+                <option value="global">Global</option>
+                <option value="group">Group</option>
+                <option value="user">Personal</option>
+              </select>
+              <button id="memory-refresh-btn" class="btn" type="button">Search</button>
+            </div>
+            <div id="memory-list" class="grid-2"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 2.5: MODELS & PROVIDERS -->
+      <section id="view-models" class="view hidden">
+        <div class="page-scroll">
+          <div class="page-inner">
+            <div class="page-header page-hero-banner page-hero-connectors">
+              <div class="page-hero-copy">
+                <span class="telemetry-eyebrow mono">[ inference://multi-provider ]</span>
+                <h2>Models &amp; LLM Providers</h2>
+                <p>Connect Google Gemini, OpenAI, Anthropic, Ollama, or OpenAI-compatible endpoints across personal, group, and global scopes.</p>
+              </div>
+              <div class="page-hero-actions">
+                <div class="hub-motion-preview" title="Modular Connector Hub (animated_logo_1.webp)">
+                  <img src="/static/images/animated/animated_logo_1.webp" alt="Botler Connector Hub" class="motion-anim" loading="lazy" />
+                  <img src="/static/images/ui/connectors-hub-optimized.webp" alt="Botler Connector Hub" class="motion-static" loading="lazy" />
+                </div>
+                <button id="add-provider-btn" class="btn primary" type="button">+ Add Provider</button>
+              </div>
+            </div>
+            <div class="toolbar">
+              <select id="provider-scope-filter">
+                <option value="">All Accessible Scopes</option>
+                <option value="global">Global</option>
+                <option value="group">Group</option>
+                <option value="user">Personal</option>
+              </select>
+              <button id="providers-refresh-btn" class="btn" type="button">Refresh</button>
+            </div>
+            <div id="llm-providers-list" style="display:flex;flex-direction:column;gap:1rem;"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 2.75: SKILLS & PLUGINS -->
+      <section id="view-skills" class="view hidden">
+        <div class="page-scroll">
+          <div class="page-inner">
+            <div class="page-header">
+              <div>
+                <h2 class="page-title">Skills &amp; Plugins</h2>
+                <p class="page-subtitle">Reusable workflows, slash-invocable skills (<span class="mono">/slug</span>), and declarative Botler Plugin bundles.</p>
+              </div>
+              <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+                <button id="import-plugin-btn" class="btn sm" type="button">Import Plugin JSON</button>
+                <button id="add-skill-btn" class="btn primary sm" type="button">+ New Skill</button>
+              </div>
+            </div>
+            <div id="skills-host"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: ADMIN CONSOLE -->
+      <section id="view-admin" class="view hidden">
+        <div class="page-scroll">
+          <div class="page-inner">
+            <div class="page-header">
+              <div>
+                <h2>Admin Console</h2>
+                <p>Manage Botler inference, MCP server registry, users, SSO identity providers, RBAC roles, groups, and audit logs.</p>
+              </div>
+              <button id="admin-reload-mcp-btn" class="btn" type="button">
+                <svg class="mi sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4V1L8 5l4 4V6c3.31 0 6 2.69 6 6 0 1.01-.25 1.97-.7 2.8l1.46 1.46A7.93 7.93 0 0 0 20 12c0-4.42-3.58-8-8-8zm0 14c-3.31 0-6-2.69-6-6 0-1.01.25-1.97.7-2.8L5.24 7.74A7.93 7.93 0 0 0 4 12c0 4.42 3.58 8 8 8v3l4-4-4-4v3z"/></svg>
+                <span>Reload Runtime &amp; MCP</span>
+              </button>
+            </div>
+
+            <div class="tabs" id="admin-tabs">
+              <button class="tab-btn active" data-tab="settings" type="button">Settings</button>
+              <button class="tab-btn" data-tab="mcp" type="button">MCP Servers</button>
+              <button class="tab-btn" data-tab="users" type="button">Users &amp; SSO</button>
+              <button class="tab-btn" data-tab="roles" type="button">Roles</button>
+              <button class="tab-btn" data-tab="permissions" type="button">Permissions</button>
+              <button class="tab-btn" data-tab="groups" type="button">Groups</button>
+              <button class="tab-btn" data-tab="audit" type="button">Audit Log</button>
+            </div>
+
+            <div id="admin-tab-content"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Reusable Modal -->
+  <div id="modal-backdrop" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="modal-title">Modal</h3>
+        <button id="modal-close" class="btn sm" type="button">Close</button>
+      </div>
+      <div id="modal-body"></div>
+    </div>
+  </div>
+
+  <div id="toast-stack" class="toast-stack"></div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

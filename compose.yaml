@@ -1,0 +1,115 @@
+name: botler
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: botler-postgres
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      - TZ=${TZ:-UTC}
+      - POSTGRES_DB=${BOTLER_PG_DB:-botler}
+      - POSTGRES_USER=${BOTLER_PG_USER:-botler}
+      - POSTGRES_PASSWORD=${BOTLER_PG_PASSWORD:?Set BOTLER_PG_PASSWORD in .env}
+    volumes:
+      - botler_pg_data:/var/lib/postgresql/data
+    networks:
+      - botler-internal
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 1G
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${BOTLER_PG_USER:-botler} -d ${BOTLER_PG_DB:-botler}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  redis:
+    image: redis:7-alpine
+    container_name: botler-redis
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory", "256mb", "--maxmemory-policy", "allkeys-lru"]
+    volumes:
+      - botler_redis_data:/data
+    networks:
+      - botler-internal
+    deploy:
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 384M
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 5s
+
+  botler:
+    image: ghcr.io/joelmiller74/botler:latest
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: botler
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    ports:
+      - "${PORT:-8200}:8200"
+    networks:
+      - default
+      - botler-internal
+    environment:
+      - TZ=${TZ:-UTC}
+      - LOG_LEVEL=${LOG_LEVEL:-INFO}
+      - BOTLER_WORKERS=${BOTLER_WORKERS:-2}
+      - BOTLER_DATABASE_URL=${BOTLER_DATABASE_URL:-}
+      - BOTLER_PG_HOST=${BOTLER_PG_HOST:-postgres}
+      - BOTLER_PG_PORT=${BOTLER_PG_PORT:-5432}
+      - BOTLER_PG_DB=${BOTLER_PG_DB:-botler}
+      - BOTLER_PG_USER=${BOTLER_PG_USER:-botler}
+      - BOTLER_PG_PASSWORD=${BOTLER_PG_PASSWORD}
+      - BOTLER_REDIS_URL=${BOTLER_REDIS_URL:-redis://redis:6379/0}
+      - OLLAMA_HOST=${OLLAMA_HOST:-http://host.docker.internal:11434}
+      - OLLAMA_MODEL_ID=${OLLAMA_MODEL_ID:-qwen3:8b}
+      - AGENT_NAME=${AGENT_NAME:-Botler}
+      - MCP_SERVERS_CONFIG=${MCP_SERVERS_CONFIG:-/app/mcp_servers.json}
+      - MCP_REQUEST_TIMEOUT=${MCP_REQUEST_TIMEOUT:-30}
+      - BOTLER_SESSION_SECRET=${BOTLER_SESSION_SECRET:-}
+      - BOTLER_ADMIN_USERNAME=${BOTLER_ADMIN_USERNAME:-admin}
+      - BOTLER_ADMIN_EMAIL=${BOTLER_ADMIN_EMAIL:-admin@example.com}
+      - BOTLER_ADMIN_PASSWORD=${BOTLER_ADMIN_PASSWORD:-}
+      - BOTLER_AUTH_MODE=${BOTLER_AUTH_MODE:-local}
+      - AGENT_API_KEY=${AGENT_API_KEY:-}
+    volumes:
+      - ./mcp_servers.json:/app/mcp_servers.json:ro
+    deploy:
+      resources:
+        limits:
+          cpus: "2.0"
+          memory: 2G
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8200/healthz', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+
+networks:
+  botler-internal:
+    internal: true
+
+volumes:
+  botler_pg_data:
+  botler_redis_data:
